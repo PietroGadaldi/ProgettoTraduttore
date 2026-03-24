@@ -1,57 +1,132 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Mic, MicOff, Play, Loader2, Languages } from 'lucide-react';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
+const LANGUAGE_OPTIONS = [
+  { value: 'inglese', label: 'Inglese', speechLang: 'it-IT', ttsLang: 'en-US' },
+  { value: 'spagnolo', label: 'Spagnolo', speechLang: 'it-IT', ttsLang: 'es-ES' },
+  { value: 'francese', label: 'Francese', speechLang: 'it-IT', ttsLang: 'fr-FR' },
+  { value: 'tedesco', label: 'Tedesco', speechLang: 'it-IT', ttsLang: 'de-DE' },
+  { value: 'portoghese', label: 'Portoghese', speechLang: 'it-IT', ttsLang: 'pt-PT' },
+];
 
 function App() {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [translation, setTranslation] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [targetLang, setTargetLang] = useState(LANGUAGE_OPTIONS[0].value);
+
+  const recognitionRef = useRef(null);
 
   // Inizializzazione Riconoscimento Vocale
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+  const selectedLanguage = LANGUAGE_OPTIONS.find((option) => option.value === targetLang) || LANGUAGE_OPTIONS[0];
 
-  if (recognition) {
-    recognition.lang = 'it-IT';
+  const submitTextForTranslation = (rawText) => {
+    const text = (rawText || '').trim();
+    if (!text) {
+      setTranslation('');
+      setError('');
+      return;
+    }
+
+    handleTranslate(text, targetLang);
+  };
+
+  useEffect(() => {
+    if (!SpeechRecognition) {
+      return undefined;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = selectedLanguage.speechLang;
+
     recognition.onresult = (event) => {
-      const text = event.results[0][0].transcript;
+      const text = event?.results?.[0]?.[0]?.transcript?.trim() || '';
+      if (!text) {
+        return;
+      }
+
       setTranscript(text);
-      handleTranslate(text);
+      setError('');
+      submitTextForTranslation(text);
     };
+
+    recognition.onerror = () => {
+      setError('Errore durante il riconoscimento vocale. Riprova.');
+      setIsListening(false);
+    };
+
     recognition.onend = () => setIsListening(false);
-  }
+    recognitionRef.current = recognition;
+
+    return () => {
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+      recognition.abort();
+      recognitionRef.current = null;
+    };
+  }, [SpeechRecognition, selectedLanguage.speechLang, targetLang]);
 
   const toggleMic = () => {
+    if (!recognitionRef.current) {
+      setError('Browser non supportato: SpeechRecognition non disponibile.');
+      return;
+    }
+
     if (isListening) {
-      recognition.stop();
+      recognitionRef.current.stop();
     } else {
       setTranslation('');
       setTranscript('');
-      recognition.start();
+      setError('');
+      recognitionRef.current.start();
       setIsListening(true);
     }
   };
 
-  const handleTranslate = async (text) => {
+  const handleTranslate = async (text, language) => {
     setIsLoading(true);
     try {
-      const response = await fetch('http://localhost:5000/translate', {
+      const response = await fetch(`${API_URL}/translate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: text, target_lang: 'inglese' }),
+        body: JSON.stringify({ text, target_lang: language }),
       });
+
       const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Traduzione non riuscita');
+      }
+
+      if (!data.translated_text) {
+        throw new Error('Risposta backend non valida');
+      }
+
       setTranslation(data.translated_text);
+      setError('');
     } catch (err) {
-      console.error("Errore:", err);
+      setTranslation('');
+      setError(err.message || 'Errore di rete durante la traduzione');
     } finally {
       setIsLoading(false);
     }
   };
 
   const speak = (text) => {
+    if (!text) {
+      return;
+    }
+
     const speech = new SpeechSynthesisUtterance(text);
-    speech.lang = 'en-US';
+    speech.lang = selectedLanguage.ttsLang;
     window.speechSynthesis.speak(speech);
   };
 
@@ -71,26 +146,49 @@ function App() {
         </header>
 
         <div className="main-card">
-          {/* Trascrizione */}
           <div className="section">
-            <label className="section-label">
-              <div className="status-dot green"></div>
-              Testo rilevato
+            <label className="section-label" htmlFor="target-language">
+              <div className="status-dot indigo"></div>
+              Lingua di destinazione
             </label>
-            <div className="text-box transcript">
-              {transcript ? (
-                <span className="transcript-text">{transcript}</span>
-              ) : (
-                <span className="placeholder-text">Premi il microfono e inizia a parlare...</span>
-              )}
-            </div>
+            <select
+              id="target-language"
+              className="language-select"
+              value={targetLang}
+              onChange={(event) => setTargetLang(event.target.value)}
+              disabled={isLoading || isListening}
+            >
+              {LANGUAGE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Testo input */}
+          <div className="section">
+            <label className="section-label" htmlFor="input-text">
+              <div className="status-dot green"></div>
+              Testo di input
+            </label>
+            <textarea
+              id="input-text"
+              className="input-textarea"
+              value={transcript}
+              onChange={(event) => setTranscript(event.target.value)}
+              onBlur={() => submitTextForTranslation(transcript)}
+              placeholder="Scrivi qui il testo da tradurre oppure usa il microfono"
+              rows={4}
+              disabled={isLoading}
+            />
           </div>
 
           {/* Traduzione */}
           <div className="section">
             <label className="section-label">
               <div className="status-dot indigo"></div>
-              Traduzione AI
+              Traduzione AI ({selectedLanguage.label})
             </label>
             <div className="text-box translation">
               {isLoading ? (
@@ -98,6 +196,8 @@ function App() {
                   <Loader2 className="loading-spinner" size={24} />
                   <span className="loading-text">Traducendo...</span>
                 </div>
+              ) : error ? (
+                <p className="error-text">{error}</p>
               ) : translation ? (
                 <p className="translation-text">{translation}</p>
               ) : (
@@ -107,6 +207,7 @@ function App() {
                 <button
                   onClick={() => speak(translation)}
                   className="play-button"
+                  aria-label="Riproduci traduzione"
                 >
                   <Play size={16} fill="white" />
                 </button>
@@ -119,6 +220,7 @@ function App() {
             <button
               onClick={toggleMic}
               className={`mic-button ${isListening ? 'listening' : ''}`}
+              aria-label={isListening ? 'Ferma ascolto' : 'Avvia ascolto'}
             >
               {/* Pulse effect when listening */}
               {isListening && <div className="pulse-effect"></div>}

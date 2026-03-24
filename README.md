@@ -1,45 +1,131 @@
-# 🎙️ VocalGemini: Traduttore Vocale AI Istantaneo
+# VocalGemini
 
-**VocalGemini** è una Web App moderna progettata per tradurre la voce in tempo reale utilizzando l'intelligenza artificiale di Google Gemini. Il progetto è strutturato con un frontend in React (Vite) e un backend in Python (Flask).
+VocalGemini e una web app che ascolta una frase dal microfono, la trascrive e la traduce con Google Gemini.
 
----
+## Stack
 
-## 🚀 Visione del Progetto
-L'obiettivo è fornire un'esperienza d'uso fluida: l'utente preme un pulsante, parla, e riceve istantaneamente una trascrizione visiva del parlato seguita dalla traduzione (testuale e vocale) generata dall'AI.
+- Frontend: React + Vite
+- Backend: Flask + Google Gen AI SDK (`google.genai`)
+- Voice: Web Speech API (SpeechRecognition + SpeechSynthesis)
 
-### Funzionalità principali:
-1.  **Speech-to-Text (STT):** Trascrizione immediata tramite browser.
-2.  **Traduzione AI:** Elaborazione contestuale tramite il modello `gemini-1.5-flash`.
-3.  **Text-to-Speech (TTS):** Sintesi vocale automatica del testo tradotto.
-4.  **Interfaccia Responsive:** Design ottimizzato per mobile e desktop tramite Tailwind CSS.
+## Struttura progetto
 
----
-
-## 🏗️ Architettura Tecnica
-
-### Frontend (React + Vite)
-- **Tecnologie:** React, Tailwind CSS, Lucide-React (icone).
-- **Gestione Voce:** Utilizza la `Web Speech API` per il riconoscimento vocale e `window.speechSynthesis` per la riproduzione audio.
-- **Comunicazione:** Invia richieste POST in formato JSON al backend locale.
-
-### Backend (Python + Flask)
-- **Tecnologie:** Flask, Flask-CORS, Google Generative AI SDK, Python-Dotenv.
-- **Sicurezza:** Gestione della `GEMINI_API_KEY` tramite file `.env` per prevenire l'esposizione della chiave nel codice sorgente client-side.
-- **Logica:** Riceve il testo, applica un prompt specifico per la traduzione e restituisce il risultato pulito.
-
----
-
-## 📂 Struttura delle Cartelle
 ```text
-gemini-translator/
+ProgettoTraduttore/
 ├── backend/
-│   ├── app.py              # Server Flask e logica Gemini
-│   ├── .env                # Chiave API (NON includere in Git)
-│   ├── requirements.txt    # Dipendenze Python
-│   └── venv/               # Ambiente virtuale
+│   ├── app.py
+│   ├── requisiti.txt
+│   └── .env.example
 └── frontend/
-    ├── src/
-    │   ├── App.jsx         # Componente principale (Interfaccia e Logica)
-    │   └── index.css       # Direttive Tailwind CSS
-    ├── tailwind.config.js  # Configurazione Tailwind
-    └── package.json        # Script e dipendenze NPM
+        ├── package.json
+        ├── vite.config.js
+        └── src/
+                ├── App.jsx
+                ├── App.test.jsx
+                ├── setupTests.js
+                └── styles.css
+```
+
+## Setup rapido
+
+### 1) Backend
+
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requisiti.txt
+copy .env.example .env
+```
+
+Apri backend/.env e imposta la tua chiave:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-2.5-flash
+FLASK_DEBUG=false
+PORT=5000
+```
+
+Avvio backend:
+
+```bash
+python app.py
+```
+
+### 2) Frontend
+
+```bash
+cd frontend
+npm install
+```
+
+Opzionale, per backend su URL diverso da localhost:
+
+```bash
+set VITE_API_URL=http://localhost:5000
+```
+
+Avvio frontend:
+
+```bash
+npm run dev
+```
+
+## API
+
+Endpoint:
+
+- POST /translate
+
+Request JSON:
+
+```json
+{
+    "text": "ciao come stai",
+    "target_lang": "inglese"
+}
+```
+
+Response successo:
+
+```json
+{
+    "translated_text": "hello how are you",
+    "status": "success"
+}
+```
+
+Response errore:
+
+```json
+{
+    "error": "Lingua non supportata",
+    "status": "error"
+}
+```
+
+## Lingue supportate
+
+- inglese
+- spagnolo
+- francese
+- tedesco
+- portoghese
+- italiano
+
+## Test
+
+Backend:
+
+```bash
+cd backend
+pytest
+```
+
+Frontend:
+
+```bash
+cd frontend
+npm run test
+```

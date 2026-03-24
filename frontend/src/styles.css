@@ -134,6 +134,55 @@ body {
   gap: 0.75rem;
 }
 
+.language-select {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(99, 102, 241, 0.5);
+  background: rgba(31, 41, 55, 0.7);
+  color: #f9fafb;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease;
+}
+
+.language-select:focus {
+  outline: none;
+  border-color: rgba(129, 140, 248, 0.9);
+}
+
+.language-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.input-textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 6rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(75, 85, 99, 0.6);
+  background: linear-gradient(135deg, rgba(55, 65, 81, 0.55) 0%, rgba(31, 41, 55, 0.55) 100%);
+  color: #e5e7eb;
+  line-height: 1.5;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease;
+}
+
+.input-textarea:focus {
+  outline: none;
+  border-color: rgba(129, 140, 248, 0.9);
+}
+
+.input-textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.input-textarea::placeholder {
+  color: #9ca3af;
+}
+
 .section-label {
   font-size: 0.875rem;
   font-weight: 600;
@@ -209,6 +258,13 @@ body {
   font-weight: 500;
   line-height: 1.5;
   padding-right: 3rem;
+}
+
+.error-text {
+  color: #fecaca;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
 }
 
 /* Pulsante play */
