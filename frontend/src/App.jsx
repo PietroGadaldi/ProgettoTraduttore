@@ -106,6 +106,18 @@ function App() {
     }
   };
 
+  const handleTargetLanguageChange = (event) => {
+    const newLanguage = event.target.value;
+    setTargetLang(newLanguage);
+
+    const text = (transcript || '').trim();
+    if (!text) {
+      return;
+    }
+
+    handleTranslate(text, newLanguage);
+  };
+
   const handleTranslate = async (text, language) => {
     setIsLoading(true);
     try {
@@ -170,7 +182,7 @@ function App() {
               id="target-language"
               className="language-select"
               value={targetLang}
-              onChange={(event) => setTargetLang(event.target.value)}
+              onChange={handleTargetLanguageChange}
               disabled={isLoading || isListening}
             >
               {LANGUAGE_OPTIONS.map((option) => (

@@ -1,115 +1,59 @@
 # VocalTranslate
 
-VocalTranslate è una web app che ascolta una frase dal microfono, la trascrive e la traduce con Google Translate tramite `deep-translator`.
+Applicazione web che prende testo (digitato o da microfono), lo invia al backend e mostra la traduzione nella lingua selezionata.
 
-## Stack
+## Funzioni del codice
 
-- Frontend: React + Vite
-- Backend: Flask + deep-translator
-- Voice: Web Speech API (SpeechRecognition + SpeechSynthesis)
+### Backend (`backend/app.py`)
 
-## Struttura progetto
+- Espone endpoint HTTP con Flask:
+  - `POST /translate`: riceve `text`, `target_lang`, `source_lang`; traduce con Google Translate tramite `deep-translator` e restituisce `translated_text`.
+  - `GET /health`: restituisce stato servizio e configurazione base.
+  - `GET /languages`: restituisce lingue supportate e mapping nome→codice.
+- Valida input:
+  - testo non vuoto;
+  - lunghezza massima (`MAX_TEXT_LENGTH`);
+  - lingua di destinazione supportata.
+- Gestisce errori in modo uniforme con risposta JSON (`status: error`).
+
+### Frontend (`frontend/src/App.jsx`)
+
+- Gestisce UI e stato applicazione (`transcript`, `translation`, `targetLang`, `isLoading`, `error`).
+- Acquisisce voce con `SpeechRecognition` e imposta il testo input.
+- Invia richieste al backend con `fetch` verso `/translate`.
+- Avvia traduzione in tre casi:
+  - quando arriva testo dal microfono;
+  - quando il textarea perde il focus;
+  - quando cambia la lingua nel menu a tendina (se c’è testo).
+- Riproduce la traduzione con `SpeechSynthesis` usando la voce della lingua selezionata.
+
+### Bootstrap e stile
+
+- `frontend/src/main.jsx`: monta il componente React principale.
+- `frontend/src/styles.css`: stile completo dell’interfaccia.
+
+## Struttura attuale del progetto
 
 ```text
 ProgettoTraduttore/
 ├── backend/
+│   ├── .gitignore
 │   ├── app.py
 │   ├── requisiti.txt
-│   └── .env.example
-└── frontend/
-  ├── index.html
-    ├── package.json
-  ├── package-lock.json
-    ├── vite.config.js
-  ├── public/
-  │   └── favicon.svg
-    └── src/
-        ├── App.jsx
-        ├── main.jsx
-        └── styles.css
+│   └── __pycache__/              (generata automaticamente)
+├── frontend/
+│   ├── .gitignore
+│   ├── dist/                     (output build)
+│   ├── index.html
+│   ├── node_modules/             (dipendenze installate)
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── public/
+│   │   └── favicon.svg
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── styles.css
+│   └── vite.config.js
+└── README.md
 ```
-
-## Setup rapido
-
-### 1) Backend
-
-```bash
-cd backend
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requisiti.txt
-copy .env.example .env
-python app.py
-```
-
-### 2) Frontend
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Apri `http://localhost:5173`
-
-## Configurazione ambiente
-
-```env
-# ==== GOOGLE TRANSLATE (deep-translator) ====
-# Source language: auto per rilevamento automatico
-GOOGLE_TRANSLATE_SOURCE=auto
-
-# ==== Flask ====
-FLASK_DEBUG=false
-PORT=5000
-```
-
-## API
-
-### POST `/translate`
-
-Body JSON:
-
-```json
-{
-  "text": "ciao come stai",
-  "target_lang": "inglese"
-}
-```
-
-Risposta successo:
-
-```json
-{
-  "translated_text": "hello how are you",
-  "status": "success",
-  "provider": "google-deep-translator"
-}
-```
-
-### GET `/health`
-
-### GET `/languages`
-
-## Lingue supportate
-
-- inglese
-- spagnolo
-- francese
-- tedesco
-- portoghese
-- italiano
-- russo
-- giapponese
-- cinese
-- arabo
-- hindi
-- coreano
-- turco
-- greco
-- svedese
-- polacco
-- olandese
-- indonesiano
-- tailandese
-- vietnamita
