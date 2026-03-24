@@ -1,11 +1,11 @@
-# VocalGemini
+# VocalTranslate
 
-VocalGemini e una web app che ascolta una frase dal microfono, la trascrive e la traduce con Google Gemini.
+VocalTranslate è una web app che ascolta una frase dal microfono, la trascrive e la traduce con Google Translate tramite `deep-translator`.
 
 ## Stack
 
 - Frontend: React + Vite
-- Backend: Flask + Google Gen AI SDK (`google.genai`)
+- Backend: Flask + deep-translator
 - Voice: Web Speech API (SpeechRecognition + SpeechSynthesis)
 
 ## Struttura progetto
@@ -17,13 +17,16 @@ ProgettoTraduttore/
 │   ├── requisiti.txt
 │   └── .env.example
 └── frontend/
-        ├── package.json
-        ├── vite.config.js
-        └── src/
-                ├── App.jsx
-                ├── App.test.jsx
-                ├── setupTests.js
-                └── styles.css
+  ├── index.html
+    ├── package.json
+  ├── package-lock.json
+    ├── vite.config.js
+  ├── public/
+  │   └── favicon.svg
+    └── src/
+        ├── App.jsx
+        ├── main.jsx
+        └── styles.css
 ```
 
 ## Setup rapido
@@ -36,20 +39,6 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requisiti.txt
 copy .env.example .env
-```
-
-Apri backend/.env e imposta la tua chiave:
-
-```env
-GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-2.5-flash
-FLASK_DEBUG=false
-PORT=5000
-```
-
-Avvio backend:
-
-```bash
 python app.py
 ```
 
@@ -58,52 +47,49 @@ python app.py
 ```bash
 cd frontend
 npm install
-```
-
-Opzionale, per backend su URL diverso da localhost:
-
-```bash
-set VITE_API_URL=http://localhost:5000
-```
-
-Avvio frontend:
-
-```bash
 npm run dev
+```
+
+Apri `http://localhost:5173`
+
+## Configurazione ambiente
+
+```env
+# ==== GOOGLE TRANSLATE (deep-translator) ====
+# Source language: auto per rilevamento automatico
+GOOGLE_TRANSLATE_SOURCE=auto
+
+# ==== Flask ====
+FLASK_DEBUG=false
+PORT=5000
 ```
 
 ## API
 
-Endpoint:
+### POST `/translate`
 
-- POST /translate
-
-Request JSON:
+Body JSON:
 
 ```json
 {
-    "text": "ciao come stai",
-    "target_lang": "inglese"
+  "text": "ciao come stai",
+  "target_lang": "inglese"
 }
 ```
 
-Response successo:
+Risposta successo:
 
 ```json
 {
-    "translated_text": "hello how are you",
-    "status": "success"
+  "translated_text": "hello how are you",
+  "status": "success",
+  "provider": "google-deep-translator"
 }
 ```
 
-Response errore:
+### GET `/health`
 
-```json
-{
-    "error": "Lingua non supportata",
-    "status": "error"
-}
-```
+### GET `/languages`
 
 ## Lingue supportate
 
@@ -113,19 +99,17 @@ Response errore:
 - tedesco
 - portoghese
 - italiano
-
-## Test
-
-Backend:
-
-```bash
-cd backend
-pytest
-```
-
-Frontend:
-
-```bash
-cd frontend
-npm run test
-```
+- russo
+- giapponese
+- cinese
+- arabo
+- hindi
+- coreano
+- turco
+- greco
+- svedese
+- polacco
+- olandese
+- indonesiano
+- tailandese
+- vietnamita

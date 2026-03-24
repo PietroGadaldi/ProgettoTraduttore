@@ -97,7 +97,7 @@ function App() {
       const response = await fetch(`${API_URL}/translate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, target_lang: language }),
+        body: JSON.stringify({ text, target_lang: language, source_lang: 'it' }),
       });
 
       const data = await response.json();
@@ -141,7 +141,7 @@ function App() {
           <div className="logo-container">
             <Languages size={36} />
           </div>
-          <h1 className="app-title">VocalGemini</h1>
+          <h1 className="app-title">VocalTranslate</h1>
           <p className="app-subtitle">Traduttore AI istantaneo</p>
         </header>
 
