@@ -9,6 +9,21 @@ const LANGUAGE_OPTIONS = [
   { value: 'francese', label: 'Francese', speechLang: 'it-IT', ttsLang: 'fr-FR' },
   { value: 'tedesco', label: 'Tedesco', speechLang: 'it-IT', ttsLang: 'de-DE' },
   { value: 'portoghese', label: 'Portoghese', speechLang: 'it-IT', ttsLang: 'pt-PT' },
+  { value: 'italiano', label: 'Italiano', speechLang: 'it-IT', ttsLang: 'it-IT' },
+  { value: 'russo', label: 'Russo', speechLang: 'it-IT', ttsLang: 'ru-RU' },
+  { value: 'giapponese', label: 'Giapponese', speechLang: 'it-IT', ttsLang: 'ja-JP' },
+  { value: 'cinese', label: 'Cinese', speechLang: 'it-IT', ttsLang: 'zh-CN' },
+  { value: 'arabo', label: 'Arabo', speechLang: 'it-IT', ttsLang: 'ar-SA' },
+  { value: 'hindi', label: 'Hindi', speechLang: 'it-IT', ttsLang: 'hi-IN' },
+  { value: 'coreano', label: 'Coreano', speechLang: 'it-IT', ttsLang: 'ko-KR' },
+  { value: 'turco', label: 'Turco', speechLang: 'it-IT', ttsLang: 'tr-TR' },
+  { value: 'greco', label: 'Greco', speechLang: 'it-IT', ttsLang: 'el-GR' },
+  { value: 'svedese', label: 'Svedese', speechLang: 'it-IT', ttsLang: 'sv-SE' },
+  { value: 'polacco', label: 'Polacco', speechLang: 'it-IT', ttsLang: 'pl-PL' },
+  { value: 'olandese', label: 'Olandese', speechLang: 'it-IT', ttsLang: 'nl-NL' },
+  { value: 'indonesiano', label: 'Indonesiano', speechLang: 'it-IT', ttsLang: 'id-ID' },
+  { value: 'tailandese', label: 'Tailandese', speechLang: 'it-IT', ttsLang: 'th-TH' },
+  { value: 'vietnamita', label: 'Vietnamita', speechLang: 'it-IT', ttsLang: 'vi-VN' },
 ];
 
 function App() {
